@@ -109,12 +109,15 @@ def dqn_learing(
         input_arg = frame_history_len * img_c
     num_actions = env.action_space.n
 
+    def to_pytorch(obs):
+        return torch.from_numpy(obs).type(dtype).unsqueeze(0) / 255.0
+
     # Construct an epilson greedy policy with given exploration schedule
     def select_epsilon_greedy_action(model, obs, t):
         sample = random.random()
         eps_threshold = exploration.value(t)
         if sample > eps_threshold:
-            obs = torch.from_numpy(obs).type(dtype).unsqueeze(0) / 255.0
+            obs = to_pytorch(obs)
             # Use volatile = True if variable is only used in inference mode, i.e. don’t save the history
             return model(Variable(obs, volatile=True)).data.max(1)[1].cpu()
         else:
@@ -241,8 +244,8 @@ def dqn_learing(
             print(done_mask.shape)
             print("Done mask:")
             print(done_mask)
-            Q_val_batch = Q(obs_batch)
-            Q_target_val_batch = Q_target(next_obs_batch)
+            Q_val_batch = Q(to_pytorch(obs_batch))
+            Q_target_val_batch = Q_target(to_pytorch(next_obs_batch))
             print("Q vals shape:")
             print(Q_val_batch.shape)
             continue
