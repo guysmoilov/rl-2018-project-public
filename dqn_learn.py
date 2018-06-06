@@ -114,7 +114,7 @@ def dqn_learing(
         return torch.from_numpy(obs).type(type) / 255.0
 
     def to_pytorch_var(x, grad=False, type=dtype):
-        return Variable(to_pytorch(x), requires_grad=grad, type=type)
+        return Variable(to_pytorch(x, type=type), requires_grad=grad)
 
     # Construct an epilson greedy policy with given exploration schedule
     def select_epsilon_greedy_action(model, obs, t):
