@@ -110,7 +110,7 @@ def dqn_learing(
     num_actions = env.action_space.n
 
     # Construct an epilson greedy policy with given exploration schedule
-    def select_epilson_greedy_action(model, obs, t):
+    def select_epsilon_greedy_action(model, obs, t):
         sample = random.random()
         eps_threshold = exploration.value(t)
         if sample > eps_threshold:
@@ -228,6 +228,7 @@ def dqn_learing(
             #####
 
             # YOUR CODE HERE
+            batch = replay_buffer.sample(batch_size)
             continue
 
             #####
