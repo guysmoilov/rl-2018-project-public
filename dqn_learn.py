@@ -18,6 +18,7 @@ from utils.replay_buffer import ReplayBuffer
 from utils.gym import get_wrapper_by_name
 
 USE_CUDA = torch.cuda.is_available()
+print("USE_CUDA=", USE_CUDA)
 dtype = torch.cuda.FloatTensor if torch.cuda.is_available() else torch.FloatTensor
 
 class Variable(autograd.Variable):
@@ -237,11 +238,37 @@ def dqn_learing(
 
             # YOUR CODE HERE
             #print("Training on {}", t)
+            optimizer.zero_grad()
+            # TODO: Add a learning rate scheduler step here
+
             obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
+
             Q_val_batch = Q(Variable(to_pytorch(obs_batch)))
             Q_target_val_batch = Q_target(Variable(to_pytorch(next_obs_batch), requires_grad=False))
-            
-            continue
+            print("Q_val_batch", Q_val_batch)
+            print("Q_target_val_batch", Q_target_val_batch)
+            # The following code will take only one cell from each vector of the Q_val_batch tensor.
+            # Each vector corresponds to a single output of the Q net, and each cell corresponds to a single action.
+            # This means we take only the cells of the actions that we actually took, since all others are irrelevant
+            # when calculating the loss.
+            actions_taken = Q_val_batch.gather(1,act_batch)
+            print("actions_taken", actions_taken)
+
+            Q_target_val_max,_ = Q_target_val_batch.max(1).squeeze()
+            print("Q_target_val_max", Q_target_val_max)
+
+            reverse_done_mask = 1 - done_mask.squeeze()
+            Q_masked_target = r_batch.squeeze() + (reverse_done_mask * Q_target_val_max)
+            print("Q_masked_target", Q_masked_target)
+
+            loss = torch.pow(Q_val_batch - Q_masked_target, 2).mean()
+            loss.backward()
+            optimizer.step()
+
+            num_param_updates += 1
+            if num_param_updates % target_update_freq == 0:
+                print("Updating Q_target")
+                update_Q_target()
 
             #####
 
