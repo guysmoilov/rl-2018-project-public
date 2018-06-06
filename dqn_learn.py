@@ -125,7 +125,10 @@ def dqn_learing(
 
     # YOUR CODE HERE
     Q = q_func(input_arg,num_actions)
-    # Q_target = Q.clone()
+    Q_target = q_func(input_arg,num_actions)
+    def update_Q_target():
+        Q_target.load_state_dict(Q.state_dict())
+    update_Q_target()
     ######
 
 
@@ -142,7 +145,7 @@ def dqn_learing(
     mean_episode_reward = -float('nan')
     best_mean_episode_reward = -float('inf')
     last_obs = env.reset()
-    LOG_EVERY_N_STEPS = 10000
+    LOG_EVERY_N_STEPS = 1000
 
     for t in count():
         ### 1. Check stopping criterion
@@ -228,7 +231,20 @@ def dqn_learing(
             #####
 
             # YOUR CODE HERE
-            batch = replay_buffer.sample(batch_size)
+            print("Training on {}", t)
+            obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
+            print("Shapes:")
+            print(obs_batch.shape)
+            print(act_batch.shape)
+            print(r_batch.shape)
+            print(next_obs_batch.shape)
+            print(done_mask.shape)
+            print("Done mask:")
+            print(done_mask)
+            Q_val_batch = Q(obs_batch)
+            Q_target_val_batch = Q_target(next_obs_batch)
+            print("Q vals shape:")
+            print(Q_val_batch.shape)
             continue
 
             #####
