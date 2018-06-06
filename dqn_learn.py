@@ -110,11 +110,15 @@ def dqn_learing(
         input_arg = frame_history_len * img_c
     num_actions = env.action_space.n
 
-    def to_pytorch(obs, type=dtype):
-        return torch.from_numpy(obs).type(type) / 255.0
+    def to_pytorch(obs, type=dtype, normalize=True):
+        t = torch.from_numpy(obs).type(type)
+        if normalize:
+            return t / 255.0
+        else:
+            return t
 
-    def to_pytorch_var(x, grad=False, type=dtype):
-        return Variable(to_pytorch(x, type=type), requires_grad=grad)
+    def to_pytorch_var(x, grad=False, type=dtype, normalize=True):
+        return Variable(to_pytorch(x, type=type, normalize=normalize), requires_grad=grad)
 
     # Construct an epilson greedy policy with given exploration schedule
     def select_epsilon_greedy_action(model, obs, t):
@@ -254,17 +258,18 @@ def dqn_learing(
             # Each vector corresponds to a single output of the Q net, and each cell corresponds to a single action.
             # This means we take only the cells of the actions that we actually took, since all others are irrelevant
             # when calculating the loss.
-            actions_taken = Q_val_batch.gather(1,to_pytorch_var(act_batch, type=torch.LongTensor))
-            print("actions_taken", actions_taken)
+            vals_of_actions_taken = Q_val_batch.gather(1,to_pytorch_var(act_batch, type=torch.LongTensor, normalize=False))
+            print("vals_of_actions_taken", vals_of_actions_taken)
 
-            Q_target_val_max,_ = Q_target_val_batch.max(1).squeeze()
+            Q_target_val_max,_ = Q_target_val_batch.max(1)
+            Q_target_val_max = Q_target_val_max.squeeze()
             print("Q_target_val_max", Q_target_val_max)
 
-            reverse_done_mask = 1 - to_pytorch_var(done_mask).squeeze()
-            Q_masked_target = to_pytorch_var(r_batch).squeeze() + (reverse_done_mask * Q_target_val_max)
+            reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False).squeeze()
+            Q_masked_target = to_pytorch_var(r_batch, normalize=False).squeeze() + (reverse_done_mask * Q_target_val_max)
             print("Q_masked_target", Q_masked_target)
 
-            loss = torch.pow(Q_val_batch - Q_masked_target, 2).mean()
+            loss = torch.pow(vals_of_actions_taken - Q_masked_target, 2).mean()
             loss.backward()
             optimizer.step()
 
