@@ -124,7 +124,8 @@ def dqn_learing(
     ######
 
     # YOUR CODE HERE
-
+    Q = q_func(input_arg,num_actions)
+    # Q_target = Q.clone()
     ######
 
 
@@ -180,6 +181,15 @@ def dqn_learing(
         #####
 
         # YOUR CODE HERE
+        last_frame_idx = replay_buffer.store_frame(last_obs)
+        enc_last_obs = replay_buffer.encode_recent_observation()
+        action = select_epsilon_greedy_action(Q, enc_last_obs, t)
+        new_frame, r, done, _ = env.step(action)
+        replay_buffer.store_effect(last_frame_idx, action, r, done)
+        if done:
+           last_obs = env.reset()
+        else:
+           last_obs = new_frame
 
         #####
 
