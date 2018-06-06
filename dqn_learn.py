@@ -113,6 +113,9 @@ def dqn_learing(
     def to_pytorch(obs):
         return torch.from_numpy(obs).type(dtype) / 255.0
 
+    def to_pytorch_var(x, grad=False):
+        return Variable(to_pytorch(x), requires_grad=grad)
+
     # Construct an epilson greedy policy with given exploration schedule
     def select_epsilon_greedy_action(model, obs, t):
         sample = random.random()
@@ -243,22 +246,22 @@ def dqn_learing(
 
             obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
 
-            Q_val_batch = Q(Variable(to_pytorch(obs_batch)))
-            Q_target_val_batch = Q_target(Variable(to_pytorch(next_obs_batch), requires_grad=False))
+            Q_val_batch = Q(to_pytorch_var(obs_batch, grad=True))
+            Q_target_val_batch = Q_target(to_pytorch_var(next_obs_batch))
             print("Q_val_batch", Q_val_batch)
             print("Q_target_val_batch", Q_target_val_batch)
             # The following code will take only one cell from each vector of the Q_val_batch tensor.
             # Each vector corresponds to a single output of the Q net, and each cell corresponds to a single action.
             # This means we take only the cells of the actions that we actually took, since all others are irrelevant
             # when calculating the loss.
-            actions_taken = Q_val_batch.gather(1,act_batch)
+            actions_taken = Q_val_batch.gather(1,to_pytorch_var(act_batch))
             print("actions_taken", actions_taken)
 
             Q_target_val_max,_ = Q_target_val_batch.max(1).squeeze()
             print("Q_target_val_max", Q_target_val_max)
 
-            reverse_done_mask = 1 - done_mask.squeeze()
-            Q_masked_target = r_batch.squeeze() + (reverse_done_mask * Q_target_val_max)
+            reverse_done_mask = 1 - to_pytorch_var(done_mask).squeeze()
+            Q_masked_target = to_pytorch_var(r_batch).squeeze() + (reverse_done_mask * Q_target_val_max)
             print("Q_masked_target", Q_masked_target)
 
             loss = torch.pow(Q_val_batch - Q_masked_target, 2).mean()
