@@ -236,20 +236,11 @@ def dqn_learing(
             #####
 
             # YOUR CODE HERE
-            print("Training on {}", t)
+            #print("Training on {}", t)
             obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
-            print("Shapes:")
-            print(obs_batch.shape)
-            print(act_batch.shape)
-            print(r_batch.shape)
-            print(next_obs_batch.shape)
-            print(done_mask.shape)
-            print("Done mask:")
-            print(done_mask)
             Q_val_batch = Q(Variable(to_pytorch(obs_batch)))
-            Q_target_val_batch = Q_target(Variable(to_pytorch(next_obs_batch), volatile=True))
-            print("Q vals shape:")
-            print(Q_val_batch.shape)
+            Q_target_val_batch = Q_target(Variable(to_pytorch(next_obs_batch), requires_grad=False))
+            
             continue
 
             #####
