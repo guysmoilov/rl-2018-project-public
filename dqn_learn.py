@@ -244,8 +244,8 @@ def dqn_learing(
             print(done_mask.shape)
             print("Done mask:")
             print(done_mask)
-            Q_val_batch = Q(to_pytorch(obs_batch))
-            Q_target_val_batch = Q_target(to_pytorch(next_obs_batch))
+            Q_val_batch = Q(Variable(to_pytorch(obs_batch)))
+            Q_target_val_batch = Q_target(Variable(to_pytorch(next_obs_batch), volatile=True))
             print("Q vals shape:")
             print(Q_val_batch.shape)
             continue
