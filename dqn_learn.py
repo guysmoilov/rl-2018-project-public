@@ -110,14 +110,14 @@ def dqn_learing(
     num_actions = env.action_space.n
 
     def to_pytorch(obs):
-        return torch.from_numpy(obs).type(dtype).unsqueeze(0) / 255.0
+        return torch.from_numpy(obs).type(dtype) / 255.0
 
     # Construct an epilson greedy policy with given exploration schedule
     def select_epsilon_greedy_action(model, obs, t):
         sample = random.random()
         eps_threshold = exploration.value(t)
         if sample > eps_threshold:
-            obs = to_pytorch(obs)
+            obs = to_pytorch(obs).unsqueeze(0)
             # Use volatile = True if variable is only used in inference mode, i.e. don’t save the history
             return model(Variable(obs, volatile=True)).data.max(1)[1].cpu()
         else:
@@ -127,6 +127,8 @@ def dqn_learing(
     ######
 
     # YOUR CODE HERE
+    print("Input and output size of network:")
+    print(input_arg,num_actions)
     Q = q_func(input_arg,num_actions)
     Q_target = q_func(input_arg,num_actions)
     def update_Q_target():
