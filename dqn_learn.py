@@ -266,24 +266,20 @@ def dqn_learing(
             # when calculating the loss.
             act_batch_var = to_pytorch_var(act_batch, type=longType, normalize=False).unsqueeze(1)
             vals_of_actions_taken = Q_val_batch.gather(1, act_batch_var)
-            print("vals_of_actions_taken", vals_of_actions_taken)
 
             Q_target_val_max,_ = Q_target_val_batch.max(1)
             Q_target_val_max = Q_target_val_max.unsqueeze(1)
-            print("Q_target_val_max", Q_target_val_max)
 
             reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False).unsqueeze(1)
-            print("reverse_done_mask", reverse_done_mask)
-            r_batch_var = to_pytorch_var(r_batch, normalize=False).unsqueeze(1)
-            print("r_batch_var", r_batch_var)
             Q_target_masked_val_max = (reverse_done_mask * Q_target_val_max)
-            print("Q_target_masked_val_max", Q_target_masked_val_max)
             Q_target_discounted = (gamma * Q_target_masked_val_max)
-            print("Q_target_discounted", Q_target_discounted)
+            r_batch_var = to_pytorch_var(r_batch, normalize=False).unsqueeze(1)
             Q_masked_target = r_batch_var + Q_target_discounted
-            print("Q_masked_target", Q_masked_target)
 
-            loss = torch.pow(vals_of_actions_taken - Q_masked_target, 2).mean()
+            diff = vals_of_actions_taken - Q_masked_target
+            print("diff", diff)
+            loss = torch.pow(diff, 2).mean()
+            print("loss", loss)
             loss.backward()
             optimizer.step()
 
