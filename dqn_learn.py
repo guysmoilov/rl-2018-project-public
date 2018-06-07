@@ -260,8 +260,6 @@ def dqn_learing(
 
             Q_val_batch = Q(to_pytorch_var(obs_batch, grad=True))
             Q_target_val_batch = Q_target(to_pytorch_var(next_obs_batch))
-            print("Q_val_batch", Q_val_batch)
-            print("Q_target_val_batch", Q_target_val_batch)
             # The following code will take only one cell from each vector of the Q_val_batch tensor.
             # Each vector corresponds to a single output of the Q net, and each cell corresponds to a single action.
             # This means we take only the cells of the actions that we actually took, since all others are irrelevant
@@ -274,8 +272,14 @@ def dqn_learing(
             print("Q_target_val_max", Q_target_val_max)
 
             reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False).unsqueeze(1)
+            print("reverse_done_mask", reverse_done_mask)
             r_batch_var = to_pytorch_var(r_batch, normalize=False).unsqueeze(1)
-            Q_masked_target = r_batch_var + (gamma * (reverse_done_mask * Q_target_val_max))
+            print("r_batch_var", r_batch_var)
+            Q_target_masked_val_max = (reverse_done_mask * Q_target_val_max)
+            print("Q_target_masked_val_max", Q_target_masked_val_max)
+            Q_target_discounted = (gamma * Q_target_masked_val_max)
+            print("Q_target_discounted", Q_target_discounted)
+            Q_masked_target = r_batch_var + Q_target_discounted
             print("Q_masked_target", Q_masked_target)
 
             loss = torch.pow(vals_of_actions_taken - Q_masked_target, 2).mean()
@@ -284,7 +288,6 @@ def dqn_learing(
 
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
-                print("Updating Q_target")
                 update_Q_target()
 
             #####
