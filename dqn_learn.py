@@ -269,6 +269,7 @@ def dqn_learing(
             print("vals_of_actions_taken", vals_of_actions_taken)
 
             Q_target_val_max,_ = Q_target_val_batch.max(1)
+            Q_target_val_max = Q_target_val_max.unsqueeze(1)
             print("Q_target_val_max", Q_target_val_max)
 
             reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False).unsqueeze(1)
