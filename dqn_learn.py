@@ -139,8 +139,15 @@ def dqn_learing(
     print(input_arg,num_actions)
     Q = q_func(input_arg,num_actions)
     Q_target = q_func(input_arg,num_actions)
+
+    if USE_CUDA:
+        Q = Q.cuda()
+        Q_target = Q_target.cuda()
+
     def update_Q_target():
+        print("Updating Q_target")
         Q_target.load_state_dict(Q.state_dict())
+
     update_Q_target()
     ######
 
