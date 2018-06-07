@@ -277,9 +277,7 @@ def dqn_learing(
             Q_masked_target = r_batch_var + Q_target_discounted
 
             diff = vals_of_actions_taken - Q_masked_target
-            print("diff", diff)
             loss = torch.pow(diff, 2).mean()
-            print("loss", loss)
             loss.backward()
             optimizer.step()
 
