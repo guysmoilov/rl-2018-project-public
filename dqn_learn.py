@@ -265,7 +265,10 @@ def dqn_learing(
             # Each vector corresponds to a single output of the Q net, and each cell corresponds to a single action.
             # This means we take only the cells of the actions that we actually took, since all others are irrelevant
             # when calculating the loss.
-            vals_of_actions_taken = Q_val_batch.gather(1,to_pytorch_var(act_batch, type=torch.LongTensor, normalize=False))
+            act_batch_var = to_pytorch_var(act_batch, type=torch.LongTensor, normalize=False)
+            print("act_batch_var", act_batch_var)
+            print("Alternative var" ,to_pytorch_var(act_batch, type=torch.cuda.LongTensor, normalize=False))
+            vals_of_actions_taken = Q_val_batch.gather(1, act_batch_var)
             print("vals_of_actions_taken", vals_of_actions_taken)
 
             Q_target_val_max,_ = Q_target_val_batch.max(1)
