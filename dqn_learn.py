@@ -262,11 +262,10 @@ def dqn_learing(
             print("vals_of_actions_taken", vals_of_actions_taken)
 
             Q_target_val_max,_ = Q_target_val_batch.max(1)
-            Q_target_val_max = Q_target_val_max.squeeze()
             print("Q_target_val_max", Q_target_val_max)
 
-            reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False).squeeze()
-            Q_masked_target = to_pytorch_var(r_batch, normalize=False).squeeze() + (reverse_done_mask * Q_target_val_max)
+            reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False)
+            Q_masked_target = to_pytorch_var(r_batch, normalize=False) + (gamma * (reverse_done_mask * Q_target_val_max))
             print("Q_masked_target", Q_masked_target)
 
             loss = torch.pow(vals_of_actions_taken - Q_masked_target, 2).mean()
