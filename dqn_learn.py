@@ -258,7 +258,7 @@ def dqn_learing(
             obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
 
             Q_val_batch = Q(to_pytorch_var(obs_batch, grad=True))
-            Q_target_val_batch = Q_target(to_pytorch_var(next_obs_batch))
+            Q_target_val_batch = Q_target(to_pytorch_var(next_obs_batch)).detach()
             # The following code will take only one cell from each vector of the Q_val_batch tensor.
             # Each vector corresponds to a single output of the Q net, and each cell corresponds to a single action.
             # This means we take only the cells of the actions that we actually took, since all others are irrelevant
