@@ -276,7 +276,7 @@ def dqn_learing(
             Q_masked_target = r_batch_var + Q_target_discounted
 
             # The smooth L1 loss is conceptually identical clipping the loss gradient to [-1,1]
-            loss = 2 * (torch.nn.SmoothL1Loss()(vals_of_actions_taken, Q_masked_target))
+            loss = 2 * (torch.nn.SmoothL1Loss(size_average=False)(vals_of_actions_taken, Q_masked_target))
             loss.backward()
             optimizer.step()
 
