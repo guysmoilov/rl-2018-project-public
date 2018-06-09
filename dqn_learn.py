@@ -252,7 +252,6 @@ def dqn_learing(
             #####
 
             # YOUR CODE HERE
-            #print("Training on {}", t)
             optimizer.zero_grad()
             # TODO: Add a learning rate scheduler step here
 
@@ -276,14 +275,15 @@ def dqn_learing(
             r_batch_var = to_pytorch_var(r_batch, normalize=False).unsqueeze(1)
             Q_masked_target = r_batch_var + Q_target_discounted
 
-            diff = vals_of_actions_taken - Q_masked_target
-            loss = torch.pow(diff, 2).mean()
+            # The smooth L1 loss is conceptually identical clipping the loss gradient to [-1,1]
+            loss = 2 * (torch.nn.SmoothL1Loss()(vals_of_actions_taken, Q_masked_target))
             loss.backward()
             optimizer.step()
 
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
                 update_Q_target()
+                # TODO: Save a checkpoint of the model and current running state (step, statistics, replay buffer)
 
             #####
 
