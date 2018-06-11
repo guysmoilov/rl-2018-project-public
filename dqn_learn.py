@@ -54,7 +54,7 @@ def dqn_learing(
     learning_freq=4,
     frame_history_len=4,
     target_update_freq=10000,
-    save_path='saved_state.pkl'
+    save_path=None
     ):
 
     """Run Deep Q-learning algorithm.

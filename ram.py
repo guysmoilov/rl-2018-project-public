@@ -5,6 +5,7 @@ from dqn_model import DQN_RAM
 from dqn_learn import OptimizerSpec, dqn_learing
 from utils.gym import get_ram_env, get_wrapper_by_name
 from utils.schedule import LinearSchedule
+from utils.saved_state import try_to_find_saved_state
 
 BATCH_SIZE = 32
 GAMMA = 0.99
@@ -44,6 +45,7 @@ def main(env, num_timesteps=int(4e7)):
         learning_freq=LEARNING_FREQ,
         frame_history_len=FRAME_HISTORY_LEN,
         target_update_freq=TARGER_UPDATE_FREQ,
+        save_path=try_to_find_saved_state()
     )
 
 if __name__ == '__main__':
