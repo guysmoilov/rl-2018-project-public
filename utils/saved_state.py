@@ -9,12 +9,6 @@ class SavedState:
 
 def try_to_find_saved_state():
     if len(sys.argv) >= 2:
-        maybe_saved_state = sys.argv[1]
-        print("Checking if saved state exists in ", maybe_saved_state)
-        try:
-            with open(maybe_saved_state, 'rb'):
-                print("Saved state exists")
-                return maybe_saved_state
-        except:
-            print("Saved state doesn't exist")
-            return None
+        return sys.argv[1]
+    else:
+        return None
