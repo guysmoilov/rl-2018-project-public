@@ -350,10 +350,5 @@ def dqn_learing(
             print("exploration %f" % exploration.value(t))
             sys.stdout.flush()
 
-            # Dump statistics to pickle
-            with open('statistics.pkl', 'wb') as f:
-                pickle.dump(Statistic, f)
-                print("Saved to %s" % 'statistics.pkl')
-
         if t % save_freq == 0 and t > learning_starts:
             save_state(t)
