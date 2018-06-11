@@ -260,7 +260,7 @@ def dqn_learing(
             print("r_batch", r_batch)
             print("done_mask", done_mask)
 
-            Q_val_batch = Q(to_pytorch_var(obs_batch, grad=True))
+            Q_val_batch = Q(to_pytorch_var(obs_batch))
             print("Q_val_batch", Q_val_batch)
             Q_target_val_batch = Q_target(to_pytorch_var(next_obs_batch)).detach()
             print("Q_target_val_batch", Q_target_val_batch)
@@ -286,12 +286,9 @@ def dqn_learing(
             print("Q_masked_target", Q_masked_target)
             bellman_error = vals_of_actions_taken - Q_masked_target
             print("bellman_error", bellman_error)
-            clipped_error = bellman_error.clamp(-1,1).abs()
+            clipped_error = bellman_error.clamp(-1,1)
             print("clipped_error", clipped_error)
-            vals_of_actions_taken.backward(clipped_error)
-            print("vals_of_actions_taken.grad", vals_of_actions_taken.grad)
-            print("Q_val_batch.grad", Q_val_batch.grad)
-            print("Q_target_val_batch.grad", Q_target_val_batch.grad)
+            vals_of_actions_taken.backward(-clipped_error)
 
             # The smooth L1 loss is conceptually identical clipping the loss gradient to [-1,1]
             # loss = 2 * (torch.nn.SmoothL1Loss(size_average=False)(vals_of_actions_taken, Q_masked_target))
