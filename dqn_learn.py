@@ -184,8 +184,15 @@ def dqn_learing(
     # Construct Q network optimizer function
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
 
+    replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
+    start_step = 0
+    Statistic = {
+        "mean_episode_rewards": [],
+        "best_mean_episode_rewards": []
+    }
     if save_path is not None:
         try:
+            print("Trying to load state from ", save_path)
             with open(save_path, 'rb') as f:
                 saved_state = pickle.load(f)
                 start_step = saved_state.timestep
@@ -195,14 +202,6 @@ def dqn_learing(
                 replay_buffer = saved_state.replay_buffer
         except:
             print("Saved state doesn't exist yet")
-    else:
-        # Construct the replay buffer
-        replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
-        start_step = 0
-        Statistic = {
-            "mean_episode_rewards": [],
-            "best_mean_episode_rewards": []
-        }
 
     def save_state(t):
         print("Saving state")
