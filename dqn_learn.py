@@ -185,6 +185,7 @@ def dqn_learing(
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
 
     replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
+
     start_step = 0
     Statistic = {
         "mean_episode_rewards": [],
@@ -199,7 +200,6 @@ def dqn_learing(
                 Q.load_state_dict(saved_state.state_dict)
                 Q_target.load_state_dict(saved_state.state_dict)
                 Statistic = saved_state.stats
-                replay_buffer = saved_state.replay_buffer
         except:
             print("Saved state doesn't exist yet")
 
@@ -335,8 +335,8 @@ def dqn_learing(
         if len(episode_rewards) > 100:
             best_mean_episode_reward = max(best_mean_episode_reward, mean_episode_reward)
 
-        Statistic["mean_episode_rewards"].append(mean_episode_reward)
-        Statistic["best_mean_episode_rewards"].append(best_mean_episode_reward)
+        Statistic["mean_episode_rewards"].append((t,mean_episode_reward))
+        Statistic["best_mean_episode_rewards"].append((t,best_mean_episode_reward))
 
         if t % LOG_EVERY_N_STEPS == 0 and t > learning_starts:
             print("Timestep %d" % (t,))
