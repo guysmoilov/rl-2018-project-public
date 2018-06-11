@@ -192,6 +192,8 @@ def dqn_learing(
         "mean_episode_rewards": [],
         "best_mean_episode_rewards": []
     }
+    mean_episode_reward = -float('nan')
+    best_mean_episode_reward = -float('inf')
     if save_path is not None:
         try:
             print("Trying to load state from ", save_path)
@@ -201,6 +203,8 @@ def dqn_learing(
                 Q.load_state_dict(saved_state.state_dict)
                 Q_target.load_state_dict(saved_state.state_dict)
                 Statistic = saved_state.stats
+                mean_episode_reward = Statistic["mean_episode_rewards"][-1][1]
+                best_mean_episode_reward = Statistic["best_mean_episode_rewards"][-1][1]
         except:
             print("Saved state doesn't exist yet")
 
@@ -217,8 +221,6 @@ def dqn_learing(
     # RUN ENV     #
     ###############
     num_param_updates = 0
-    mean_episode_reward = -float('nan')
-    best_mean_episode_reward = -float('inf')
     last_obs = env.reset()
     LOG_EVERY_N_STEPS = 1000
 
