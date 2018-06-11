@@ -206,7 +206,7 @@ def dqn_learing(
     def save_state(t):
         print("Saving state")
         with open(save_path, 'wb') as f:
-            pickle.dump(SavedState(Q_target.load_state_dict(),t,Statistic,replay_buffer), f, pickle.HIGHEST_PROTOCOL)
+            pickle.dump(SavedState(Q_target.state_dict(),t,Statistic,replay_buffer), f, pickle.HIGHEST_PROTOCOL)
 
     ###############
     # RUN ENV     #
