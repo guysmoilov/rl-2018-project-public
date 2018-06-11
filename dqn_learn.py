@@ -8,6 +8,7 @@ from collections import namedtuple
 from itertools import count
 import random
 import gym.spaces
+from utils.saved_state import SavedState
 
 import torch
 import torch.nn as nn
@@ -52,7 +53,8 @@ def dqn_learing(
     learning_starts=50000,
     learning_freq=4,
     frame_history_len=4,
-    target_update_freq=10000
+    target_update_freq=10000,
+    save_path='saved_state.pkl'
     ):
 
     """Run Deep Q-learning algorithm.
@@ -187,8 +189,21 @@ def dqn_learing(
     # Construct Q network optimizer function
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
 
-    # Construct the replay buffer
-    replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
+    start_step = 0
+    if save_path is not None:
+        with open(save_path, 'rb') as f:
+            saved_state = pickle.load(f)
+            start_step = saved_state.timestep
+            Q.load_state_dict(saved_state.state_dict)
+            Statistic = saved_state.stats
+            replay_buffer = saved_state.replay_buffer
+    else:
+        # Construct the replay buffer
+        replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
+
+    def save_state(t):
+        with open(save_path, 'wb') as f:
+            pickle.dump(SavedState(Q_target.load_state_dict(),t,Statistic,replay_buffer), f, pickle.HIGHEST_PROTOCOL)
 
     ###############
     # RUN ENV     #
@@ -199,7 +214,7 @@ def dqn_learing(
     last_obs = env.reset()
     LOG_EVERY_N_STEPS = 1000
 
-    for t in count():
+    for t in count(start=start_step):
         ### 1. Check stopping criterion
         if stopping_criterion is not None and stopping_criterion(env):
             break
@@ -305,7 +320,7 @@ def dqn_learing(
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
                 update_Q_target()
-                # TODO: Save a checkpoint of the model and current running state (step, statistics, replay buffer)
+                save_state(t)
 
             #####
 
