@@ -8,7 +8,7 @@ class SavedState:
         self.timestep = timestep
 
 def try_to_find_saved_state():
-    if len(sys.argv) >= 1:
+    if len(sys.argv) >= 2:
         maybe_saved_state = sys.argv[1]
         print("Checking if saved state exists in ", maybe_saved_state)
         try:
