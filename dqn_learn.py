@@ -49,7 +49,8 @@ def dqn_learing(
     learning_freq=4,
     frame_history_len=4,
     target_update_freq=10000,
-    save_path=None
+    save_path=None,
+    save_freq=100000,
     ):
 
     """Run Deep Q-learning algorithm.
@@ -324,9 +325,10 @@ def dqn_learing(
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
                 update_Q_target()
-                save_state(t)
 
-            #####
+        if t % save_freq == 0:
+            save_state(t)
+        #####
 
         ### 4. Log progress and keep track of statistics
         episode_rewards = get_wrapper_by_name(env, "Monitor").get_episode_rewards()
