@@ -205,6 +205,9 @@ def dqn_learing(
             print("Saved state doesn't exist yet")
 
     def save_state(t):
+        """
+        Saves the current stable network weights, together with the current time step and statistics, for resuming later
+        """
         if save_path is not None:
             print("Saving state")
             with open(save_path, 'wb') as f:
@@ -325,10 +328,7 @@ def dqn_learing(
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
                 update_Q_target()
-
-        if t % save_freq == 0:
-            save_state(t)
-        #####
+            #####
 
         ### 4. Log progress and keep track of statistics
         episode_rewards = get_wrapper_by_name(env, "Monitor").get_episode_rewards()
@@ -352,3 +352,6 @@ def dqn_learing(
             with open('statistics.pkl', 'wb') as f:
                 pickle.dump(Statistic, f)
                 print("Saved to %s" % 'statistics.pkl')
+
+        if t % save_freq == 0 and t > learning_starts:
+            save_state(t)
