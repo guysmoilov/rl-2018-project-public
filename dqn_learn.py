@@ -297,10 +297,10 @@ def dqn_learing(
             # The smooth L1 loss is conceptually identical clipping the loss gradient to [-1,1]
             # loss = 2 * (torch.nn.SmoothL1Loss(size_average=False)(vals_of_actions_taken, Q_masked_target))
             # loss.backward()
-            print("Bellman error before step = ", bellman_error.abs().mean())
+            # print("Bellman error before step = ", bellman_error.abs().mean())
             optimizer.step()
-            updated_bellman_error,_ = calculate_bellman_error(obs_batch,act_batch,r_batch,next_obs_batch,done_mask)
-            print("Bellman error after step = ", updated_bellman_error.abs().mean())
+            # updated_bellman_error,_ = calculate_bellman_error(obs_batch,act_batch,r_batch,next_obs_batch,done_mask)
+            # print("Bellman error after step = ", updated_bellman_error.abs().mean())
 
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
