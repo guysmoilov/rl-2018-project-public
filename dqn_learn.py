@@ -204,9 +204,10 @@ def dqn_learing(
             print("Saved state doesn't exist yet")
 
     def save_state(t):
-        print("Saving state")
-        with open(save_path, 'wb') as f:
-            pickle.dump(SavedState(Q_target.state_dict(),t,Statistic,replay_buffer), f, pickle.HIGHEST_PROTOCOL)
+        if save_path is not None:
+            print("Saving state")
+            with open(save_path, 'wb') as f:
+                pickle.dump(SavedState(Q_target.state_dict(),t,Statistic,replay_buffer), f, pickle.HIGHEST_PROTOCOL)
 
     ###############
     # RUN ENV     #
