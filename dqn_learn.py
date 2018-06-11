@@ -292,7 +292,7 @@ def dqn_learing(
             # print("bellman_error", bellman_error)
             clipped_error = bellman_error.clamp(-1,1)
             # print("clipped_error", clipped_error)
-            vals_of_actions_taken.backward(clipped_error)
+            vals_of_actions_taken.backward(-clipped_error)
 
             # The smooth L1 loss is conceptually identical clipping the loss gradient to [-1,1]
             # loss = 2 * (torch.nn.SmoothL1Loss(size_average=False)(vals_of_actions_taken, Q_masked_target))
