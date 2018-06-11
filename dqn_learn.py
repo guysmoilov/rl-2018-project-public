@@ -36,11 +36,6 @@ class Variable(autograd.Variable):
 """
 OptimizerSpec = namedtuple("OptimizerSpec", ["constructor", "kwargs"])
 
-Statistic = {
-    "mean_episode_rewards": [],
-    "best_mean_episode_rewards": []
-}
-
 def dqn_learing(
     env,
     q_func,
@@ -189,17 +184,22 @@ def dqn_learing(
     # Construct Q network optimizer function
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
 
-    start_step = 0
     if save_path is not None:
         with open(save_path, 'rb') as f:
             saved_state = pickle.load(f)
             start_step = saved_state.timestep
             Q.load_state_dict(saved_state.state_dict)
+            Q_target.load_state_dict(saved_state.state_dict)
             Statistic = saved_state.stats
             replay_buffer = saved_state.replay_buffer
     else:
         # Construct the replay buffer
         replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
+        start_step = 0
+        Statistic = {
+            "mean_episode_rewards": [],
+            "best_mean_episode_rewards": []
+        }
 
     def save_state(t):
         with open(save_path, 'wb') as f:
