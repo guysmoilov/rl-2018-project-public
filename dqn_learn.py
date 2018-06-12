@@ -342,7 +342,7 @@ def dqn_learing(
         Statistic["mean_episode_rewards"].append((t,mean_episode_reward))
         Statistic["best_mean_episode_rewards"].append((t,best_mean_episode_reward))
 
-        if t % LOG_EVERY_N_STEPS == 0 and t > learning_starts:
+        if t % LOG_EVERY_N_STEPS == 0 and t > learning_starts and t > start_step:
             print("Timestep %d" % (t,))
             print("mean reward (100 episodes) %f" % mean_episode_reward)
             print("best mean reward %f" % best_mean_episode_reward)
@@ -350,5 +350,5 @@ def dqn_learing(
             print("exploration %f" % exploration.value(t))
             sys.stdout.flush()
 
-        if t % save_freq == 0 and t > learning_starts:
+        if t % save_freq == 0 and t > start_step:
             save_state(t)
