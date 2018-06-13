@@ -149,36 +149,6 @@ def dqn_learing(
 
     update_Q_target()
 
-    def calculate_bellman_error(obs_batch,act_batch,r_batch,next_obs_batch,done_mask):
-        Q_val_batch = Q(to_pytorch_var(obs_batch))
-        # print("Q_val_batch", Q_val_batch)
-        Q_target_val_batch = Q_target(to_pytorch_var(next_obs_batch)).detach()
-        # print("Q_target_val_batch", Q_target_val_batch)
-        # The following code will take only one cell from each vector of the Q_val_batch tensor.
-        # Each vector corresponds to a single output of the Q net, and each cell corresponds to a single action.
-        # This means we take only the cells of the actions that we actually took, since all others are irrelevant
-        # when calculating the loss.
-        act_batch_var = to_pytorch_var(act_batch, type=longType, normalize=False).unsqueeze(1)
-        vals_of_actions_taken = Q_val_batch.gather(1, act_batch_var)
-        # print("vals_of_actions_taken", vals_of_actions_taken)
-
-        Q_target_val_max,_ = Q_target_val_batch.max(1)
-        Q_target_val_max = Q_target_val_max.unsqueeze(1)
-        # print("Q_target_val_max", Q_target_val_max)
-
-        reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False).unsqueeze(1)
-        Q_target_masked_val_max = (reverse_done_mask * Q_target_val_max)
-        # print("Q_target_masked_val_max", Q_target_masked_val_max)
-        Q_target_discounted = (gamma * Q_target_masked_val_max)
-        # print("Q_target_discounted", Q_target_discounted)
-        r_batch_var = to_pytorch_var(r_batch, normalize=False).unsqueeze(1)
-        Q_masked_target = r_batch_var + Q_target_discounted
-        # print("Q_masked_target", Q_masked_target)
-        bellman_error = Q_masked_target - vals_of_actions_taken
-        # print("bellman_error", bellman_error)
-
-        return bellman_error, vals_of_actions_taken
-
     ######
 
 
@@ -313,19 +283,26 @@ def dqn_learing(
 
             obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
 
-            bellman_error, vals_of_actions_taken = calculate_bellman_error(obs_batch,act_batch,r_batch,next_obs_batch,done_mask)
-            # print("bellman_error", bellman_error)
+            Q_val_batch = Q(to_pytorch_var(obs_batch))
+            Q_target_val_batch = Q_target(to_pytorch_var(next_obs_batch)).detach()
+            # The following code will take only one cell from each vector of the Q_val_batch tensor.
+            # Each vector corresponds to a single output of the Q net, and each cell corresponds to a single action.
+            # This means we take only the cells of the actions that we actually took, since all others are irrelevant
+            # when calculating the loss.
+            act_batch_var = to_pytorch_var(act_batch, type=longType, normalize=False).unsqueeze(1)
+            vals_of_actions_taken = Q_val_batch.gather(1, act_batch_var)
+            Q_target_val_max, _ = Q_target_val_batch.max(1)
+            Q_target_val_max = Q_target_val_max.unsqueeze(1)
+            reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False).unsqueeze(1)
+            Q_target_masked_val_max = (reverse_done_mask * Q_target_val_max)
+            Q_target_discounted = (gamma * Q_target_masked_val_max)
+            r_batch_var = to_pytorch_var(r_batch, normalize=False).unsqueeze(1)
+            Q_masked_target = r_batch_var + Q_target_discounted
+            bellman_error = Q_masked_target - vals_of_actions_taken
             clipped_error = bellman_error.clamp(-1,1)
-            # print("clipped_error", clipped_error)
             vals_of_actions_taken.backward(-clipped_error)
 
-            # The smooth L1 loss is conceptually identical clipping the loss gradient to [-1,1]
-            # loss = 2 * (torch.nn.SmoothL1Loss(size_average=False)(vals_of_actions_taken, Q_masked_target))
-            # loss.backward()
-            # print("Bellman error before step = ", bellman_error.abs().mean())
             optimizer.step()
-            # updated_bellman_error,_ = calculate_bellman_error(obs_batch,act_batch,r_batch,next_obs_batch,done_mask)
-            # print("Bellman error after step = ", updated_bellman_error.abs().mean())
 
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
