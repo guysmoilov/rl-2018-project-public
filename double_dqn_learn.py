@@ -8,7 +8,7 @@ from collections import namedtuple
 from itertools import count
 import random
 import gym.spaces
-from utils.saved_state import SavedState
+import json
 
 import torch
 import torch.autograd as autograd
@@ -166,14 +166,15 @@ def double_dqn_learning(
         "episode_rewards": []
     }
     def update_stats(t,episode,reward):
-        last_reward = Statistic["episode_rewards"][-1]
-        if last_reward is None or last_reward[1] < episode:
+        rewards = Statistic["episode_rewards"]
+        if len(rewards) == 0 or \
+                rewards[-1][1] < episode:
             stat_tuple = (t, episode, reward)
             print("Updating stats with ", stat_tuple)
-            Statistic["episode_rewards"].append(stat_tuple)
+            rewards.append(stat_tuple)
 
     def get_mean_episode_rewards(range):
-        return np.mean(Statistic["episode_rewards"][-range])
+        return np.mean(Statistic["episode_rewards"][-range:])
 
     if save_path is not None:
         try:
@@ -182,8 +183,8 @@ def double_dqn_learning(
                 Q.load_state_dict(pickle.load(f))
             with open(save_path + ".Q_target.pkl", 'rb') as f:
                 Q_target.load_state_dict(pickle.load(f))
-            with open(save_path + ".stats.pkl", 'rb') as f:
-                saved_stats = pickle.load(f)
+            with open(save_path + ".stats.json", 'r') as f:
+                saved_stats = json.load(f)
                 Statistic = saved_stats["stats"]
                 start_step = saved_stats["timestep"]
                 start_episode = saved_stats["episode"]
@@ -203,13 +204,13 @@ def double_dqn_learning(
                 pickle.dump(Q.state_dict(), f, pickle.HIGHEST_PROTOCOL)
             with open(save_path + ".Q_target.pkl", 'wb') as f:
                 pickle.dump(Q.state_dict(), f, pickle.HIGHEST_PROTOCOL)
-            with open(save_path + ".stats.pkl", 'wb') as f:
+            with open(save_path + ".stats.json", 'w') as f:
                 saved_stats = {
                     "timestep": t,
                     "episode": episode,
                     "stats": Statistic
                 }
-                pickle.dump(saved_stats, f, pickle.HIGHEST_PROTOCOL)
+                json.dump(saved_stats, f)
 
     ###############
     # RUN ENV     #
