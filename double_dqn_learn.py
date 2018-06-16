@@ -52,6 +52,7 @@ def double_dqn_learning(
         target_update_freq=10000,
         save_path=None,
         save_freq=100000,
+        log_every_n_steps=3000
 ):
     """Run Deep Q-learning algorithm.
 
@@ -170,7 +171,7 @@ def double_dqn_learning(
         if len(rewards) == 0 or \
                 rewards[-1][1] < episode:
             stat_tuple = (t, episode, reward)
-            print("Updating stats with ", stat_tuple)
+            # print("Updating stats with ", stat_tuple)
             rewards.append(stat_tuple)
 
     def get_mean_episode_rewards(range):
@@ -217,7 +218,6 @@ def double_dqn_learning(
     ###############
     num_param_updates = 0
     last_obs = env.reset()
-    LOG_EVERY_N_STEPS = 1000
 
     for t in count(start=start_step):
         ### 1. Check stopping criterion
@@ -284,11 +284,11 @@ def double_dqn_learning(
         if episode_count > 0:
             update_stats(t, total_episodes, episode_rewards[-1])
 
-        if t % LOG_EVERY_N_STEPS == 0 and t > learning_starts and t > start_step:
+        if t % log_every_n_steps == 0 and t > learning_starts and t > start_step:
             print("Timestep %d" % (t,))
+            print("Episode %d" % (total_episodes,))
             print("mean reward (100 episodes) %f" % get_mean_episode_rewards(100))
             print("mean reward (10 episodes) %f" % get_mean_episode_rewards(10))
-            print("Episode %d" % (total_episodes,))
             print("exploration %f" % exploration.value(t))
             sys.stdout.flush()
 

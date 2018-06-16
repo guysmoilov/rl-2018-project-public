@@ -5,45 +5,19 @@ from dqn_model import DQN_SEPARABLE
 from double_dqn_learn import OptimizerSpec, double_dqn_learning
 from utils.gym import get_env, get_wrapper_by_name
 from utils.schedule import LinearSchedule
-from utils.saved_state import try_to_find_saved_state
+from utils.cmd_kwargs import get_cmd_kwargs
 
-BATCH_SIZE = 32
-GAMMA = 0.99
-REPLAY_BUFFER_SIZE = 1000000
-LEARNING_STARTS = 50000
-LEARNING_FREQ = 4
-FRAME_HISTORY_LEN = 4
-TARGER_UPDATE_FREQ = 10000
-
-def main(env, num_timesteps):
-
-    def stopping_criterion(env):
-        # notice that here t is the number of steps of the wrapped env,
-        # which is different from the number of steps in the underlying env
-        return get_wrapper_by_name(env, "Monitor").get_total_steps() >= num_timesteps
-
-    optimizer_spec = OptimizerSpec(
-        constructor=optim.Adam,
-        kwargs=dict(),
-    )
-
-    exploration_schedule = LinearSchedule(1000000, 0.1)
-
-    double_dqn_learning(
-        env=env,
-        q_func=DQN_SEPARABLE,
-        optimizer_spec=optimizer_spec,
-        exploration=exploration_schedule,
-        stopping_criterion=stopping_criterion,
-        replay_buffer_size=REPLAY_BUFFER_SIZE,
-        batch_size=BATCH_SIZE,
-        gamma=GAMMA,
-        learning_starts=LEARNING_STARTS,
-        learning_freq=LEARNING_FREQ,
-        frame_history_len=FRAME_HISTORY_LEN,
-        target_update_freq=TARGER_UPDATE_FREQ,
-        save_path=try_to_find_saved_state()
-    )
+default_kwargs = {
+    "batch_size": 32,
+    "gamma": 0.99,
+    "replay_buffer_size": 1000000,
+    "learning_starts": 50000,
+    "learning_freq": 4,
+    "frame_history_len": 4,
+    "target_update_freq": 10000,
+    "save_path": None,
+    "log_every_n_steps": 3000,
+}
 
 if __name__ == '__main__':
     # Get Atari games.
@@ -57,4 +31,26 @@ if __name__ == '__main__':
     env = get_env(task, seed)
     print(task)
     print(task.max_timesteps)
-    main(env, task.max_timesteps)
+
+    def stopping_criterion(env):
+        # notice that here t is the number of steps of the wrapped env,
+        # which is different from the number of steps in the underlying env
+        return get_wrapper_by_name(env, "Monitor").get_total_steps() >= task.max_timesteps
+
+    optimizer_spec = OptimizerSpec(
+        constructor=optim.Adam,
+        kwargs=dict(),
+    )
+
+    exploration_schedule = LinearSchedule(1000000, 0.1)
+
+    modified_kwargs = dict(default_kwargs, **get_cmd_kwargs())
+
+    double_dqn_learning(
+        env=env,
+        q_func=DQN_SEPARABLE,
+        optimizer_spec=optimizer_spec,
+        exploration=exploration_schedule,
+        stopping_criterion=stopping_criterion,
+        **default_kwargs
+    )
