@@ -21,7 +21,7 @@ from utils.gym import get_wrapper_by_name
 
 USE_CUDA = torch.cuda.is_available()
 print("USE_CUDA=", USE_CUDA)
-print("Tomer2")
+print("Tomer1")
 dtype = torch.cuda.FloatTensor if USE_CUDA else torch.FloatTensor
 longType = torch.cuda.LongTensor if USE_CUDA else torch.LongTensor
 
@@ -154,10 +154,10 @@ def dqn_learing(
 
     ######
 
-    print(gamma_scheduler)
+    #print(gamma_scheduler)
     # Construct Q network optimizer function
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
-    scheduler = optim.lr_scheduler.ExponentialLR(optimizer, gamma_scheduler)
+    #scheduler = optim.lr_scheduler.ExponentialLR(optimizer, gamma_scheduler)
 
 
     replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
@@ -308,7 +308,7 @@ def dqn_learing(
             vals_of_actions_taken.backward(-clipped_error)
 
             optimizer.step()
-            scheduler.step()
+            #scheduler.step()
 
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
