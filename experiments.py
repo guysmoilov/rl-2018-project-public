@@ -17,14 +17,22 @@ default_kwargs = {
     "target_update_freq": 10000,
     "save_path": None,
     "log_every_n_steps": 3000,
+    "exploration_steps": 1000000,
+    "exploration_min": 0.1,
+    "weight_decay": 0,
+    "gym_task_index": 3,
 }
 
 if __name__ == '__main__':
     # Get Atari games.
     benchmark = gym.benchmark_spec('Atari40M')
 
+    modified_kwargs = dict(default_kwargs, **get_cmd_kwargs())
+    print("Starting with args:")
+    print(modified_kwargs)
+
     # Change the index to select a different game.
-    task = benchmark.tasks[3]
+    task = benchmark.tasks[modified_kwargs["gym_task_index"]]
 
     # Run training
     seed = 0 # Use a seed of zero (you may want to randomize the seed!)
@@ -39,14 +47,10 @@ if __name__ == '__main__':
 
     optimizer_spec = OptimizerSpec(
         constructor=optim.Adam,
-        kwargs=dict(),
+        kwargs=modified_kwargs,
     )
 
-    exploration_schedule = LinearSchedule(1000000, 0.1)
-
-    modified_kwargs = dict(default_kwargs, **get_cmd_kwargs())
-    print("Starting with args:")
-    print(modified_kwargs)
+    exploration_schedule = LinearSchedule(modified_kwargs["exploration_steps"], modified_kwargs["exploration_min"])
 
     double_dqn_learning(
         env=env,
