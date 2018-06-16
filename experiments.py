@@ -19,8 +19,9 @@ default_kwargs = {
     "log_every_n_steps": 3000,
     "exploration_steps": 1000000,
     "exploration_min": 0.1,
-    "weight_decay": 0,
     "gym_task_index": 3,
+    "lr": 1e-3,
+    "weight_decay": 0,
 }
 
 if __name__ == '__main__':
@@ -47,7 +48,7 @@ if __name__ == '__main__':
 
     optimizer_spec = OptimizerSpec(
         constructor=optim.Adam,
-        kwargs=dict()
+        kwargs=dict(lr=modified_kwargs['lr'], weight_decay=modified_kwargs['weight_decay'])
     )
 
     exploration_schedule = LinearSchedule(modified_kwargs["exploration_steps"], modified_kwargs["exploration_min"])
