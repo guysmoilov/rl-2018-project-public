@@ -45,6 +45,8 @@ if __name__ == '__main__':
     exploration_schedule = LinearSchedule(1000000, 0.1)
 
     modified_kwargs = dict(default_kwargs, **get_cmd_kwargs())
+    print("Starting with args:")
+    print(modified_kwargs)
 
     double_dqn_learning(
         env=env,
@@ -52,5 +54,5 @@ if __name__ == '__main__':
         optimizer_spec=optimizer_spec,
         exploration=exploration_schedule,
         stopping_criterion=stopping_criterion,
-        **default_kwargs
+        **modified_kwargs
     )
