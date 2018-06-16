@@ -52,7 +52,8 @@ def double_dqn_learning(
         target_update_freq=10000,
         save_path=None,
         save_freq=100000,
-        log_every_n_steps=3000
+        log_every_n_steps=3000,
+        **kwargs # To avoid complaints of unknown keywords
 ):
     """Run Deep Q-learning algorithm.
 

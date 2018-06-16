@@ -47,7 +47,7 @@ if __name__ == '__main__':
 
     optimizer_spec = OptimizerSpec(
         constructor=optim.Adam,
-        kwargs=modified_kwargs,
+        kwargs=dict()
     )
 
     exploration_schedule = LinearSchedule(modified_kwargs["exploration_steps"], modified_kwargs["exploration_min"])
