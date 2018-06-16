@@ -9,6 +9,7 @@ from utils.saved_state import try_to_find_saved_state
 
 BATCH_SIZE = 32
 GAMMA = 0.99
+SCHEDULER_GAMMA = 0.999986
 REPLAY_BUFFER_SIZE = 1000000
 LEARNING_STARTS = 50000
 LEARNING_FREQ = 4
@@ -45,7 +46,8 @@ def main(env, num_timesteps):
         learning_freq=LEARNING_FREQ,
         frame_history_len=FRAME_HISTORY_LEN,
         target_update_freq=TARGER_UPDATE_FREQ,
-        save_path=try_to_find_saved_state()
+        save_path=try_to_find_saved_state(),
+        gamma_scheduler = SCHEDULER_GAMMA
     )
 
 if __name__ == '__main__':

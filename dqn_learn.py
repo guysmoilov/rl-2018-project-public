@@ -53,6 +53,7 @@ def dqn_learing(
     target_update_freq=10000,
     save_path=None,
     save_freq=100000,
+    gamma_scheduler = 0.999986
     ):
 
     """Run Deep Q-learning algorithm.
@@ -156,6 +157,7 @@ def dqn_learing(
 
     # Construct Q network optimizer function
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
+    scheduler = optim.lr_scheduler.ExponentialLR(optimizer, gamma_scheduler)
 
     replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
 
@@ -282,7 +284,6 @@ def dqn_learing(
             # YOUR CODE HERE
             optimizer.zero_grad()
             # TODO: Add a learning rate scheduler step here
-            scheduler = optim.lr_scheduler.ExponentialLR(optimizer, gamma=0.999986)
 
             obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
 
