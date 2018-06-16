@@ -21,11 +21,13 @@ print("USE_CUDA=", USE_CUDA)
 dtype = torch.cuda.FloatTensor if USE_CUDA else torch.FloatTensor
 longType = torch.cuda.LongTensor if USE_CUDA else torch.LongTensor
 
+
 class Variable(autograd.Variable):
     def __init__(self, data, *args, **kwargs):
         if USE_CUDA:
             data = data.cuda()
         super(Variable, self).__init__(data, *args, **kwargs)
+
 
 """
     OptimizerSpec containing following attributes
@@ -34,23 +36,23 @@ class Variable(autograd.Variable):
 """
 OptimizerSpec = namedtuple("OptimizerSpec", ["constructor", "kwargs"])
 
-def double_dqn_learning(
-    env,
-    q_func,
-    optimizer_spec,
-    exploration,
-    stopping_criterion=None,
-    replay_buffer_size=1000000,
-    batch_size=32,
-    gamma=0.99,
-    learning_starts=50000,
-    learning_freq=4,
-    frame_history_len=4,
-    target_update_freq=10000,
-    save_path=None,
-    save_freq=100000,
-    ):
 
+def double_dqn_learning(
+        env,
+        q_func,
+        optimizer_spec,
+        exploration,
+        stopping_criterion=None,
+        replay_buffer_size=1000000,
+        batch_size=32,
+        gamma=0.99,
+        learning_starts=50000,
+        learning_freq=4,
+        frame_history_len=4,
+        target_update_freq=10000,
+        save_path=None,
+        save_freq=100000,
+):
     """Run Deep Q-learning algorithm.
 
     You can specify your own convnet using q_func.
@@ -93,7 +95,7 @@ def double_dqn_learning(
         each update to the target Q network
     """
     assert type(env.observation_space) == gym.spaces.Box
-    assert type(env.action_space)      == gym.spaces.Discrete
+    assert type(env.action_space) == gym.spaces.Discrete
 
     ###############
     # BUILD MODEL #
@@ -133,9 +135,9 @@ def double_dqn_learning(
 
     # YOUR CODE HERE
     print("Input and output size of network:")
-    print(input_arg,num_actions)
-    Q = q_func(input_arg,num_actions)
-    Q_target = q_func(input_arg,num_actions)
+    print(input_arg, num_actions)
+    Q = q_func(input_arg, num_actions)
+    Q_target = q_func(input_arg, num_actions)
     bellman_loss = torch.nn.SmoothL1Loss(size_average=False)
 
     if USE_CUDA:
@@ -153,34 +155,43 @@ def double_dqn_learning(
 
     ######
 
-
     # Construct Q network optimizer function
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
 
     replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
 
     start_step = 0
+    start_episode = 0
     Statistic = {
-        "mean_episode_rewards": [],
-        "best_mean_episode_rewards": []
+        "episode_rewards": []
     }
-    mean_episode_reward = -float('nan')
-    best_mean_episode_reward = -float('inf')
+    def update_stats(t,episode,reward):
+        last_reward = Statistic["episode_rewards"][-1]
+        if last_reward is None or last_reward[1] < episode:
+            stat_tuple = (t, episode, reward)
+            print("Updating stats with ", stat_tuple)
+            Statistic["episode_rewards"].append(stat_tuple)
+
+    def get_mean_episode_rewards(range):
+        return np.mean(Statistic["episode_rewards"][-range])
+
     if save_path is not None:
         try:
             print("Trying to load state from ", save_path)
-            with open(save_path, 'rb') as f:
-                saved_state = pickle.load(f)
-                start_step = saved_state.timestep
-                Q.load_state_dict(saved_state.state_dict)
-                Q_target.load_state_dict(saved_state.state_dict)
-                Statistic = saved_state.stats
-                mean_episode_reward = Statistic["mean_episode_rewards"][-1][1]
-                best_mean_episode_reward = Statistic["best_mean_episode_rewards"][-1][1]
-        except:
-            print("Saved state doesn't exist yet")
+            with open(save_path + ".Q.pkl", 'rb') as f:
+                Q.load_state_dict(pickle.load(f))
+            with open(save_path + ".Q_target.pkl", 'rb') as f:
+                Q_target.load_state_dict(pickle.load(f))
+            with open(save_path + ".stats.pkl", 'rb') as f:
+                saved_stats = pickle.load(f)
+                Statistic = saved_stats["stats"]
+                start_step = saved_stats["timestep"]
+                start_episode = saved_stats["episode"]
+        except Exception as e:
+            print("Saved state doesn't exist yet (probably)")
+            print(e)
 
-    def save_state(t):
+    def save_state(t,episode):
         """
         Saves the current stable network weights, together with the current time step and statistics, for resuming later.
         TODO: Instead, save a separate file for stats and model, since they are unrelated
@@ -188,8 +199,17 @@ def double_dqn_learning(
         """
         if save_path is not None:
             print("Saving state")
-            with open(save_path, 'wb') as f:
-                pickle.dump(SavedState(Q_target.state_dict(),t,Statistic), f, pickle.HIGHEST_PROTOCOL)
+            with open(save_path + ".Q.pkl", 'wb') as f:
+                pickle.dump(Q.state_dict(), f, pickle.HIGHEST_PROTOCOL)
+            with open(save_path + ".Q_target.pkl", 'wb') as f:
+                pickle.dump(Q.state_dict(), f, pickle.HIGHEST_PROTOCOL)
+            with open(save_path + ".stats.pkl", 'wb') as f:
+                saved_stats = {
+                    "timestep": t,
+                    "episode": episode,
+                    "stats": Statistic
+                }
+                pickle.dump(saved_stats, f, pickle.HIGHEST_PROTOCOL)
 
     ###############
     # RUN ENV     #
@@ -210,9 +230,9 @@ def double_dqn_learning(
         new_frame, r, done, _ = env.step(action)
         replay_buffer.store_effect(last_frame_idx, action, r, done)
         if done:
-           last_obs = env.reset()
+            last_obs = env.reset()
         else:
-           last_obs = new_frame
+            last_obs = new_frame
 
         #####
 
@@ -220,10 +240,10 @@ def double_dqn_learning(
         if (t > learning_starts and
                 t % learning_freq == 0 and
                 replay_buffer.can_sample(batch_size)):
-            # Training step
+
             optimizer.zero_grad()
 
-            obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
+            obs_batch, act_batch, r_batch, next_obs_batch, done_mask = replay_buffer.sample(batch_size)
 
             Q_val_batch = Q(to_pytorch_var(obs_batch))
             Q_target_val_batch = Q_target(to_pytorch_var(next_obs_batch)).detach()
@@ -234,17 +254,13 @@ def double_dqn_learning(
             # when calculating the loss.
             act_batch_var = to_pytorch_var(act_batch, type=longType, normalize=False).unsqueeze(1)
             vals_of_actions_taken = Q_val_batch.gather(1, act_batch_var)
-            
+
             # Here is the difference from normal DQN -
             # we select the maximal value action according to Q, and evaluate it according to Q_target
             Q_next_val_batch = Q(to_pytorch_var(next_obs_batch)).detach()
-            print("Q_next_val_batch", Q_next_val_batch)
             _, Q_next_val_max_action = Q_next_val_batch.max(1)
-            print("Q_next_val_max_action", Q_next_val_max_action)
             Q_next_val_max_action = Q_next_val_max_action.unsqueeze(1)
-            print("Unsqueezed: ", Q_next_val_max_action)
             Q_target_next_val_estimate = Q_target_val_batch.gather(1, Q_next_val_max_action)
-            print("Q_target_next_val_estimate: ", Q_target_next_val_estimate)
 
             reverse_done_mask = 1 - to_pytorch_var(done_mask, normalize=False).unsqueeze(1)
             Q_target_masked_next_val_estimate = (reverse_done_mask * Q_target_next_val_estimate)
@@ -259,29 +275,21 @@ def double_dqn_learning(
             num_param_updates += 1
             if num_param_updates % target_update_freq == 0:
                 switch_Q_functions()
-            #####
 
         ### 4. Log progress and keep track of statistics
         episode_rewards = get_wrapper_by_name(env, "Monitor").get_episode_rewards()
         episode_count = len(episode_rewards)
-        # TODO: To make resuming from a saved point less noisy, calculate the mean based on saved stats if not enough
-        # episodes exist yet
+        total_episodes = start_episode + episode_count
         if episode_count > 0:
-            mean_episode_reward = np.mean(episode_rewards[-100:])
-        if episode_count > 100:
-            best_mean_episode_reward = max(best_mean_episode_reward, mean_episode_reward)
-
-        # TODO: Only update stats if there's a diff from prev stat
-        Statistic["mean_episode_rewards"].append((t,mean_episode_reward))
-        Statistic["best_mean_episode_rewards"].append((t,best_mean_episode_reward))
+            update_stats(t, total_episodes, episode_rewards[-1])
 
         if t % LOG_EVERY_N_STEPS == 0 and t > learning_starts and t > start_step:
             print("Timestep %d" % (t,))
-            print("mean reward (100 episodes) %f" % mean_episode_reward)
-            print("best mean reward %f" % best_mean_episode_reward)
-            print("episodes %d" % episode_count)
+            print("mean reward (100 episodes) %f" % get_mean_episode_rewards(100))
+            print("mean reward (10 episodes) %f" % get_mean_episode_rewards(10))
+            print("Episode %d" % (total_episodes,))
             print("exploration %f" % exploration.value(t))
             sys.stdout.flush()
 
         if t % save_freq == 0 and t > start_step:
-            save_state(t)
+            save_state(t,total_episodes)
