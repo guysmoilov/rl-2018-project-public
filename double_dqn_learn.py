@@ -174,7 +174,7 @@ def double_dqn_learning(
             rewards.append(stat_tuple)
 
     def get_mean_episode_rewards(range):
-        return np.mean(Statistic["episode_rewards"][-range:])
+        return np.mean([r for (_,_,r) in Statistic["episode_rewards"][-range:]])
 
     if save_path is not None:
         try:
