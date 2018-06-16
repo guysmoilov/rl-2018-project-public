@@ -282,7 +282,7 @@ def dqn_learing(
             # YOUR CODE HERE
             optimizer.zero_grad()
             # TODO: Add a learning rate scheduler step here
-            scheduler = optim.lr_scheduler.LambdaLR(optimizer, gamma=0.999986)
+            scheduler = optim.lr_scheduler.ExponentialLR(optimizer, gamma=0.999986)
 
             obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
 
