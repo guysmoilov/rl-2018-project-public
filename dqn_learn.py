@@ -21,7 +21,7 @@ from utils.gym import get_wrapper_by_name
 
 USE_CUDA = torch.cuda.is_available()
 print("USE_CUDA=", USE_CUDA)
-print("Tomer")
+print("Tomer2")
 dtype = torch.cuda.FloatTensor if USE_CUDA else torch.FloatTensor
 longType = torch.cuda.LongTensor if USE_CUDA else torch.LongTensor
 
@@ -282,7 +282,7 @@ def dqn_learing(
             # YOUR CODE HERE
             optimizer.zero_grad()
             # TODO: Add a learning rate scheduler step here
-            scheduler = optim.lr_scheduler.LambdaLR(optimizer, 0.9)
+            scheduler = optim.lr_scheduler.LambdaLR(optimizer, 0.999999)
 
             obs_batch,act_batch,r_batch,next_obs_batch,done_mask = replay_buffer.sample(batch_size)
 
@@ -305,7 +305,7 @@ def dqn_learing(
             clipped_error = bellman_error.clamp(-1,1)
             vals_of_actions_taken.backward(-clipped_error)
 
-            #optimizer.step()
+            optimizer.step()
             scheduler.step()
 
             num_param_updates += 1
