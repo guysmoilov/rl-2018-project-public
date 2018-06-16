@@ -154,10 +154,11 @@ def dqn_learing(
 
     ######
 
-
+    print(gamma_scheduler)
     # Construct Q network optimizer function
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
     scheduler = optim.lr_scheduler.ExponentialLR(optimizer, gamma_scheduler)
+
 
     replay_buffer = ReplayBuffer(replay_buffer_size, frame_history_len)
 
