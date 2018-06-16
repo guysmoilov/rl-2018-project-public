@@ -43,3 +43,32 @@ class DQN_RAM(nn.Module):
         x = F.relu(self.fc2(x))
         x = F.relu(self.fc3(x))
         return self.fc4(x)
+
+
+class DQN_SEPARABLE(nn.Module):
+    def __init__(self, in_channels=4, num_actions=18):
+        """
+        Similar architecture to DQN above, but the classic conv2d is replaced with depthwise separable convolutions:
+        https://arxiv.org/abs/1704.04861
+
+        This should yield much more efficient models, with an order of magnitude less trainable parameters and therefore
+        much more efficient forward and backprop.
+
+        Also, replaced the ReLUs with leaky ReLUs, to prevent "dead" neurons.
+        """
+        super(DQN_SEPARABLE, self).__init__()
+        self.conv1_depth = nn.Conv2d(in_channels, in_channels, kernel_size=8, stride=4, groups=in_channels)
+        self.conv1_point = nn.Conv2d(in_channels, 32, kernel_size=1)
+        self.conv2_depth = nn.Conv2d(32, 32, kernel_size=4, stride=2, groups=32)
+        self.conv2_point = nn.Conv2d(32, 64, kernel_size=1)
+        self.conv3_depth = nn.Conv2d(64, 64, kernel_size=3, stride=1, groups=64)
+        self.conv3_point = nn.Conv2d(64, 64, kernel_size=1)
+        self.fc4 = nn.Linear(7 * 7 * 64, 512)
+        self.fc5 = nn.Linear(512, num_actions)
+
+    def forward(self, x):
+        x = F.leaky_relu(self.conv1_point(self.conv1_depth(x)))
+        x = F.leaky_relu(self.conv2_point(self.conv2_depth(x)))
+        x = F.leaky_relu(self.conv3_point(self.conv3_depth(x)))
+        x = F.leaky_relu(self.fc4(x.view(x.size(0), -1)))
+        return self.fc5(x)
