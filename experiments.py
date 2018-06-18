@@ -23,6 +23,18 @@ default_kwargs = {
     "lr": 1e-3,
     "weight_decay": 0,
     "model": "DQN_SEPARABLE",
+    "optimizer": "Adam",
+}
+
+optimizer_specs = {
+    "RMSProp": OptimizerSpec(
+        constructor=optim.RMSprop,
+        kwargs=dict(lr=0.00025, alpha=0.95, eps=0.01),
+    ),
+    "Adam": OptimizerSpec(
+        constructor=optim.Adam,
+        kwargs={}  # TODO: Get from args
+    )
 }
 
 if __name__ == '__main__':
@@ -57,7 +69,7 @@ if __name__ == '__main__':
     double_dqn_learning(
         env=env,
         q_func=getattr(dqn_model, modified_kwargs['model']),
-        optimizer_spec=optimizer_spec,
+        optimizer_spec=modified_kwargs['optimizer'],
         exploration=exploration_schedule,
         stopping_criterion=stopping_criterion,
         **modified_kwargs
