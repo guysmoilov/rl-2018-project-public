@@ -1,7 +1,7 @@
 import gym
 import torch.optim as optim
 
-from dqn_model import DQN_SEPARABLE
+import dqn_model
 from double_dqn_learn import OptimizerSpec, double_dqn_learning
 from utils.gym import get_env, get_wrapper_by_name
 from utils.schedule import LinearSchedule
@@ -22,6 +22,7 @@ default_kwargs = {
     "gym_task_index": 3,
     "lr": 1e-3,
     "weight_decay": 0,
+    "model": "DQN_SEPARABLE",
 }
 
 if __name__ == '__main__':
@@ -48,14 +49,14 @@ if __name__ == '__main__':
 
     optimizer_spec = OptimizerSpec(
         constructor=optim.Adam,
-        kwargs=dict(lr=modified_kwargs['lr'], weight_decay=modified_kwargs['weight_decay'])
+        kwargs={k: modified_kwargs[k] for k in ['lr', 'weight_decay']}
     )
 
     exploration_schedule = LinearSchedule(modified_kwargs["exploration_steps"], modified_kwargs["exploration_min"])
 
     double_dqn_learning(
         env=env,
-        q_func=DQN_SEPARABLE,
+        q_func=getattr(dqn_model, modified_kwargs['model']),
         optimizer_spec=optimizer_spec,
         exploration=exploration_schedule,
         stopping_criterion=stopping_criterion,

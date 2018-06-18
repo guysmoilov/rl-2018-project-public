@@ -6,6 +6,7 @@ from dqn_learn import OptimizerSpec, dqn_learing
 from utils.gym import get_env, get_wrapper_by_name
 from utils.schedule import LinearSchedule
 from utils.saved_state import try_to_find_saved_state
+from utils.cmd_kwargs import get_cmd_kwargs
 
 BATCH_SIZE = 32
 GAMMA = 0.99
@@ -18,6 +19,21 @@ LEARNING_RATE = 0.00025
 ALPHA = 0.95
 EPS = 0.01
 
+default_opts = {
+    "optimizer": "RMSProp"
+}
+
+optimizer_specs = {
+    "RMSProp": OptimizerSpec(
+        constructor=optim.RMSprop,
+        kwargs=dict(lr=LEARNING_RATE, alpha=ALPHA, eps=EPS),
+    ),
+    "Adam": OptimizerSpec(
+        constructor=optim.Adam,
+        kwargs={}
+    )
+}
+
 def main(env, num_timesteps):
 
     def stopping_criterion(env):
@@ -25,10 +41,9 @@ def main(env, num_timesteps):
         # which is different from the number of steps in the underlying env
         return get_wrapper_by_name(env, "Monitor").get_total_steps() >= num_timesteps
 
-    optimizer_spec = OptimizerSpec(
-        constructor=optim.RMSprop,
-        kwargs=dict(lr=LEARNING_RATE, alpha=ALPHA, eps=EPS),
-    )
+    opts = dict(default_opts, **get_cmd_kwargs())
+
+    optimizer_spec = optimizer_specs[opts['optimizer']]
 
     exploration_schedule = LinearSchedule(1000000, 0.1)
 
