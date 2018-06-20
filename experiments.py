@@ -26,16 +26,21 @@ default_kwargs = {
     "optimizer": "Adam",
 }
 
-optimizer_specs = {
-    "RMSProp": OptimizerSpec(
-        constructor=optim.RMSprop,
-        kwargs=dict(lr=0.00025, alpha=0.95, eps=0.01),
-    ),
-    "Adam": OptimizerSpec(
-        constructor=optim.Adam,
-        kwargs={}  # TODO: Get from args
-    )
-}
+def optimizer_spec(args):
+    rmsprop_args = dict(dict(lr=0.00025, alpha=0.95, eps=0.01), **{k: args[k] for k in ['lr', 'alpha', 'eps', 'weight_decay']})
+    adam_args = dict(dict(lr=1e-3), **{k: args[k] for k in ['lr', 'betas', 'eps', 'weight_decay']})
+    specs = {
+        "RMSProp": OptimizerSpec(
+            constructor=optim.RMSprop,
+            kwargs=rmsprop_args,
+        ),
+        "Adam": OptimizerSpec(
+            constructor=optim.Adam,
+            kwargs=adam_args
+        )
+    }
+
+    return specs[args['optimizer']]
 
 if __name__ == '__main__':
     # Get Atari games.
@@ -59,17 +64,21 @@ if __name__ == '__main__':
         # which is different from the number of steps in the underlying env
         return get_wrapper_by_name(env, "Monitor").get_total_steps() >= task.max_timesteps
 
-    optimizer_spec = OptimizerSpec(
-        constructor=optim.Adam,
-        kwargs={k: modified_kwargs[k] for k in ['lr', 'weight_decay']}
-    )
-
     exploration_schedule = LinearSchedule(modified_kwargs["exploration_steps"], modified_kwargs["exploration_min"])
+    model = getattr(dqn_model, modified_kwargs['model'])
+    optimizer = optimizer_spec(modified_kwargs)
+
+    print('Double DQN learning starting with:')
+    print(env)
+    print(model)
+    print(optimizer)
+    print(exploration_schedule)
+    print(stopping_criterion)
 
     double_dqn_learning(
         env=env,
-        q_func=getattr(dqn_model, modified_kwargs['model']),
-        optimizer_spec=modified_kwargs['optimizer'],
+        q_func=model,
+        optimizer_spec=optimizer,
         exploration=exploration_schedule,
         stopping_criterion=stopping_criterion,
         **modified_kwargs
