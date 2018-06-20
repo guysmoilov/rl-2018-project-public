@@ -3,6 +3,7 @@ import torch.optim as optim
 
 import dqn_model
 from double_dqn_learn import OptimizerSpec, double_dqn_learning
+from dqn_learn import dqn_learing
 from utils.gym import get_env, get_wrapper_by_name
 from utils.schedule import LinearSchedule
 from utils.cmd_kwargs import get_cmd_kwargs
@@ -22,6 +23,7 @@ default_kwargs = {
     "gym_task_index": 3,
     "model": "DQN_SEPARABLE",
     "optimizer": "Adam",
+    "learning_func": "double_dqn",
 }
 
 def optimizer_spec(args):
@@ -49,6 +51,11 @@ def optimizer_spec(args):
 
     return specs[args['optimizer']]
 
+learning_funcs = {
+    'dqn': dqn_learing,
+    'double_dqn': double_dqn_learning,
+}
+
 if __name__ == '__main__':
     # Get Atari games.
     benchmark = gym.benchmark_spec('Atari40M')
@@ -75,14 +82,15 @@ if __name__ == '__main__':
     model = getattr(dqn_model, modified_kwargs['model'])
     optimizer = optimizer_spec(modified_kwargs)
 
-    print('Double DQN learning starting with:')
+    learning_func = modified_kwargs['learning_func']
+    print(str(learning_func) + ' starting with:')
     print(env)
     print(model)
     print(optimizer)
     print(exploration_schedule)
     print(stopping_criterion)
 
-    double_dqn_learning(
+    learning_funcs[learning_func](
         env=env,
         q_func=model,
         optimizer_spec=optimizer,

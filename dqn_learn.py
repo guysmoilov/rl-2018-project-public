@@ -51,6 +51,7 @@ def dqn_learing(
     target_update_freq=10000,
     save_path=None,
     save_freq=100000,
+    **kwargs,
     ):
 
     """Run Deep Q-learning algorithm.
