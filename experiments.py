@@ -20,8 +20,6 @@ default_kwargs = {
     "exploration_steps": 1000000,
     "exploration_min": 0.1,
     "gym_task_index": 3,
-    "lr": 1e-3,
-    "weight_decay": 0,
     "model": "DQN_SEPARABLE",
     "optimizer": "Adam",
 }
