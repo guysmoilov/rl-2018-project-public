@@ -25,8 +25,17 @@ default_kwargs = {
 }
 
 def optimizer_spec(args):
-    rmsprop_args = dict(dict(lr=0.00025, alpha=0.95, eps=0.01), **{k: args[k] for k in ['lr', 'alpha', 'eps', 'weight_decay']})
-    adam_args = dict(dict(lr=1e-3), **{k: args[k] for k in ['lr', 'betas', 'eps', 'weight_decay']})
+    rmsprop_args = dict(
+        lr=args.get('lr', 0.00025),
+        alpha=args.get('alpha', 0.95),
+        eps=args.get('eps', 0.01),
+        weight_decay=args.get('weight_decay', 0),
+    )
+    adam_args = dict(
+        lr=args.get('lr', 1e-3),
+        eps=args.get('eps', 1e-8),
+        weight_decay=args.get('weight_decay', 0),
+    )
     specs = {
         "RMSProp": OptimizerSpec(
             constructor=optim.RMSprop,
