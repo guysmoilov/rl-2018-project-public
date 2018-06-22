@@ -53,6 +53,7 @@ def double_dqn_learning(
         save_path=None,
         save_freq=100000,
         log_every_n_steps=3000,
+        loss="bellman",
         **kwargs # To avoid complaints of unknown keywords
 ):
     """Run Deep Q-learning algorithm.
@@ -140,7 +141,7 @@ def double_dqn_learning(
     print(input_arg, num_actions)
     Q = q_func(input_arg, num_actions)
     Q_target = q_func(input_arg, num_actions)
-    bellman_loss = torch.nn.SmoothL1Loss(size_average=False)
+    bellman_l1_loss = torch.nn.SmoothL1Loss(size_average=False)
 
     if USE_CUDA:
         Q = Q.cuda()
@@ -270,8 +271,13 @@ def double_dqn_learning(
             r_batch_var = to_pytorch_var(r_batch, normalize=False).unsqueeze(1)
             Q_target_vals = r_batch_var + Q_target_discounted
 
-            loss = bellman_loss(vals_of_actions_taken, Q_target_vals)
-            loss.backward()
+            if loss == 'l1':
+                loss = bellman_l1_loss(vals_of_actions_taken, Q_target_vals)
+                loss.backward()
+            else:
+                bellman_error = Q_target_vals - vals_of_actions_taken
+                clipped_error = bellman_error.clamp(-1, 1)
+                vals_of_actions_taken.backward(-clipped_error)
             optimizer.step()
 
             num_param_updates += 1
