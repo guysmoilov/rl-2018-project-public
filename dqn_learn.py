@@ -21,7 +21,6 @@ from utils.gym import get_wrapper_by_name
 
 USE_CUDA = torch.cuda.is_available()
 print("USE_CUDA=", USE_CUDA)
-print("Tomer8")
 dtype = torch.cuda.FloatTensor if USE_CUDA else torch.FloatTensor
 longType = torch.cuda.LongTensor if USE_CUDA else torch.LongTensor
 
@@ -53,7 +52,7 @@ def dqn_learing(
     target_update_freq=10000,
     save_path=None,
     save_freq=100000,
-    gamma_scheduler = 0.999986
+    **kwargs
     ):
 
     """Run Deep Q-learning algorithm.
@@ -154,7 +153,6 @@ def dqn_learing(
 
     ######
 
-    #print(gamma_scheduler)
     # Construct Q network optimizer function
     optimizer = optimizer_spec.constructor(Q.parameters(), **optimizer_spec.kwargs)
     #scheduler = optim.lr_scheduler.ExponentialLR(optimizer, gamma_scheduler)
