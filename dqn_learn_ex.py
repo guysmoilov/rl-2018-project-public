@@ -252,8 +252,7 @@ def dqn_learn_ex(
             Q_masked_target = r_batch_var + Q_target_discounted
 
             if loss == 'l1':
-                loss = bellman_l1_loss(vals_of_actions_taken, Q_masked_target)
-                loss.backward()
+                bellman_l1_loss(vals_of_actions_taken, Q_masked_target).backward()
             else:
                 bellman_error = Q_masked_target - vals_of_actions_taken
                 clipped_error = bellman_error.clamp(-1, 1)

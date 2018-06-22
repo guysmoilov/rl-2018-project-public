@@ -272,8 +272,7 @@ def double_dqn_learning(
             Q_target_vals = r_batch_var + Q_target_discounted
 
             if loss == 'l1':
-                loss = bellman_l1_loss(vals_of_actions_taken, Q_target_vals)
-                loss.backward()
+                bellman_l1_loss(vals_of_actions_taken, Q_target_vals).backward()
             else:
                 bellman_error = Q_target_vals - vals_of_actions_taken
                 clipped_error = bellman_error.clamp(-1, 1)
