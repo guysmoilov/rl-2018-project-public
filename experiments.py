@@ -4,6 +4,7 @@ import torch.optim as optim
 import dqn_model
 from double_dqn_learn import OptimizerSpec, double_dqn_learning
 from dqn_learn import dqn_learing
+from dqn_learn_ex import dqn_learn_ex
 from utils.gym import get_env, get_wrapper_by_name
 from utils.schedule import LinearSchedule
 from utils.cmd_kwargs import get_cmd_kwargs
@@ -21,7 +22,7 @@ default_kwargs = {
     "exploration_steps": 1000000,
     "exploration_min": 0.1,
     "gym_task_index": 3,
-    "model": "DQN_SEPARABLE",
+    "model": "DQN_SEPARABLE_DEEP",
     "optimizer": "Adam",
     "learning_func": "double_dqn",
 }
@@ -53,6 +54,7 @@ def optimizer_spec(args):
 
 learning_funcs = {
     'dqn': dqn_learing,
+    'dqn_ex': dqn_learn_ex,
     'double_dqn': double_dqn_learning,
 }
 
