@@ -21,7 +21,7 @@ from utils.gym import get_wrapper_by_name
 
 USE_CUDA = torch.cuda.is_available()
 print("USE_CUDA=", USE_CUDA)
-print("Tomer6")
+print("Tomer8")
 dtype = torch.cuda.FloatTensor if USE_CUDA else torch.FloatTensor
 longType = torch.cuda.LongTensor if USE_CUDA else torch.LongTensor
 
