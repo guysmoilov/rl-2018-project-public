@@ -75,43 +75,32 @@ class DQN_SEPARABLE(nn.Module):
 
 
 class DQN_SEPARABLE_DEEP(nn.Module):
-    def __init__(self, in_channels=4, num_actions=18, num_layers=18, features=32, in_height=84, in_width=84, maxpool_rate=3):
+    def __init__(self, in_channels=4, num_actions=18, num_layers=18, features=32, in_height=84, in_width=84):
         """
         Similar to DQN_SEPARABLE, but (almost) arbitrarily deep, and actually DOES have an order of magnitude less
         weights than DQN (since the final linear layer was the actual source of most of the weights, and it should be smaller here)
         """
         super(DQN_SEPARABLE_DEEP, self).__init__()
         self.num_layers = num_layers
-        self.maxpool_rate = maxpool_rate
         self.conv0_depth = nn.Conv2d(in_channels, in_channels, kernel_size=5, stride=2, groups=in_channels)
         self.conv0_point = nn.Conv2d(in_channels, features, kernel_size=1)
         for i in range(1, num_layers):
-            if i % maxpool_rate == 0:
-                setattr(self, 'maxpool{}'.format(i), nn.MaxPool2d(3))
-            else:
-                setattr(self, 'conv{}_depth'.format(i), nn.Conv2d(features, features, kernel_size=3, groups=32))
-                setattr(self, 'conv{}_point'.format(i), nn.Conv2d(features, features, kernel_size=1))
+            setattr(self, 'conv{}_depth'.format(i), nn.Conv2d(features, features, kernel_size=3, groups=32))
+            setattr(self, 'conv{}_point'.format(i), nn.Conv2d(features, features, kernel_size=1))
 
         def out_size(in_size):
             return ((in_size - 4) / 2) - (2 * (num_layers - 1))
         out_height = out_size(in_height)
         out_width = out_size(in_width)
-        self.fc1 = nn.Linear(int(out_height * out_width * features), num_actions)
+        self.fc1 = nn.Linear(int(out_height * out_width * features), 512)
+        self.fc2 = nn.Linear(512, num_actions)
 
     def forward(self, x):
         for i in range(self.num_layers):
-            print(x.shape)
-            if i > 0 and i % self.maxpool_rate == 0:
-                print('maxpool', i)
-                maxpool = getattr(self, 'maxpool{}'.format(i))
-                x = maxpool(x)
-            else:
-                print('conv', i)
-                conv_depth = getattr(self, 'conv{}_depth'.format(i))
-                conv_point = getattr(self, 'conv{}_point'.format(i))
-                x = conv_depth(x)
-                x = conv_point(x)
-                x = F.leaky_relu(x)
-        print(x.shape)
-        print('FC')
-        return self.fc1(x)
+            conv_depth = getattr(self, 'conv{}_depth'.format(i))
+            conv_point = getattr(self, 'conv{}_point'.format(i))
+            x = conv_depth(x)
+            x = conv_point(x)
+            x = F.leaky_relu(x)
+        x = F.leaky_relu(self.fc1(x.view(x.size(0), -1)))
+        return self.fc2(x)
