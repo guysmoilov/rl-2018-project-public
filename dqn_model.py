@@ -101,4 +101,4 @@ class DQN_SEPARABLE_DEEP(nn.Module):
             x = conv_depth(x)
             x = conv_point(x)
             x = F.leaky_relu(x)
-        return self.fc1(x)
+        return self.fc1(x.view(x.size(0), -1))
