@@ -75,7 +75,7 @@ class DQN_SEPARABLE(nn.Module):
 
 
 class DQN_SEPARABLE_DEEP(nn.Module):
-    def __init__(self, in_channels=4, num_actions=18, num_layers=18, features=32, in_height=84, in_width=84, maxpool_rate=2):
+    def __init__(self, in_channels=4, num_actions=18, num_layers=18, features=32, in_height=84, in_width=84, maxpool_rate=3):
         """
         Similar to DQN_SEPARABLE, but (almost) arbitrarily deep, and actually DOES have an order of magnitude less
         weights than DQN (since the final linear layer was the actual source of most of the weights, and it should be smaller here)
@@ -86,10 +86,11 @@ class DQN_SEPARABLE_DEEP(nn.Module):
         self.conv0_depth = nn.Conv2d(in_channels, in_channels, kernel_size=5, stride=2, groups=in_channels)
         self.conv0_point = nn.Conv2d(in_channels, features, kernel_size=1)
         for i in range(1, num_layers):
-            setattr(self, 'conv{}_depth'.format(i), nn.Conv2d(features, features, kernel_size=3, groups=32))
-            setattr(self, 'conv{}_point'.format(i), nn.Conv2d(features, features, kernel_size=1))
             if i % maxpool_rate == 0:
                 setattr(self, 'maxpool{}'.format(i), nn.MaxPool2d(3))
+            else:
+                setattr(self, 'conv{}_depth'.format(i), nn.Conv2d(features, features, kernel_size=3, groups=32))
+                setattr(self, 'conv{}_point'.format(i), nn.Conv2d(features, features, kernel_size=1))
 
         def out_size(in_size):
             return ((in_size - 4) / 2) - (2 * (num_layers - 1))
@@ -99,12 +100,13 @@ class DQN_SEPARABLE_DEEP(nn.Module):
 
     def forward(self, x):
         for i in range(self.num_layers):
-            conv_depth = getattr(self, 'conv{}_depth'.format(i))
-            conv_point = getattr(self, 'conv{}_point'.format(i))
-            x = conv_depth(x)
-            x = conv_point(x)
-            x = F.leaky_relu(x)
             if i > 0 and i % self.maxpool_rate == 0:
                 maxpool = getattr(self, 'maxpool{}'.format(i))
                 x = maxpool(x)
+            else:
+                conv_depth = getattr(self, 'conv{}_depth'.format(i))
+                conv_point = getattr(self, 'conv{}_point'.format(i))
+                x = conv_depth(x)
+                x = conv_point(x)
+                x = F.leaky_relu(x)
         return self.fc1(x)
