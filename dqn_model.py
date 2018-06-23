@@ -92,8 +92,7 @@ class DQN_SEPARABLE_DEEP(nn.Module):
             return ((in_size - 4) / 2) - (2 * (num_layers - 1))
         out_height = out_size(in_height)
         out_width = out_size(in_width)
-        self.fc1 = nn.Linear(int(out_height * out_width * features), 512)
-        self.fc2 = nn.Linear(512, num_actions)
+        self.fc1 = nn.Linear(int(out_height * out_width * features), num_actions)
 
     def forward(self, x):
         for i in range(self.num_layers):
@@ -102,5 +101,4 @@ class DQN_SEPARABLE_DEEP(nn.Module):
             x = conv_depth(x)
             x = conv_point(x)
             x = F.leaky_relu(x)
-        x = F.leaky_relu(self.fc1(x.view(x.size(0), -1)))
-        return self.fc2(x)
+        return self.fc1(x)
