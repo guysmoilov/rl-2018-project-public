@@ -100,13 +100,18 @@ class DQN_SEPARABLE_DEEP(nn.Module):
 
     def forward(self, x):
         for i in range(self.num_layers):
+            print(x.shape)
             if i > 0 and i % self.maxpool_rate == 0:
+                print('maxpool', i)
                 maxpool = getattr(self, 'maxpool{}'.format(i))
                 x = maxpool(x)
             else:
+                print('conv', i)
                 conv_depth = getattr(self, 'conv{}_depth'.format(i))
                 conv_point = getattr(self, 'conv{}_point'.format(i))
                 x = conv_depth(x)
                 x = conv_point(x)
                 x = F.leaky_relu(x)
+        print(x.shape)
+        print('FC')
         return self.fc1(x)
